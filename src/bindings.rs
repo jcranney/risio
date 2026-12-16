@@ -29,19 +29,19 @@ pub type ino_t = ::std::os::raw::c_ulong;
 pub type pid_t = ::std::os::raw::c_int;
 pub type timespec = libc::timespec;
 pub type sem_t = libc::sem_t;
-type cudaIpcMemHandle_t = [::std::os::raw::c_char; 64usize];
+type cudaIpcMemHandle_t = [i8; 64usize];
 
 #[doc = " @brief  Keyword\n The IMAGE_KEYWORD structure includes :\n \t- name\n \t- type\n \t- value"]
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct IMAGE_KEYWORD {
     #[doc = "< keyword name"]
-    name: [::std::os::raw::c_char; 16usize],
+    name: [i8; 16usize],
     #[doc = "< N: unused, L: long, D: double, S: 16-char string"]
-    type_: ::std::os::raw::c_char,
+    type_: i8,
     value: IMAGE_KEYWORD__bindgen_ty_1,
     cnt: u64,
-    comment: [::std::os::raw::c_char; 80usize],
+    comment: [i8; 80usize],
 }
 
 impl Default for IMAGE_KEYWORD {
@@ -67,7 +67,7 @@ impl IMAGE_KEYWORD {
 union IMAGE_KEYWORD__bindgen_ty_1 {
     numl: i64,
     numf: f64,
-    valstr: [::std::os::raw::c_char; 16usize],
+    valstr: [i8; 16usize],
 }
 
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
@@ -103,9 +103,9 @@ const _: () = {
 #[repr(C)]
 #[derive(Debug, Clone)]
 pub struct IMAGE_METADATA {
-    pub version: [::std::os::raw::c_char; 32usize],
+    pub version: [i8; 32usize],
     #[doc = " @brief Image Name"]
-    pub name: [::std::os::raw::c_char; 80usize],
+    pub name: [i8; 80usize],
     #[doc = " @brief Number of axis\n\n @warning 1, 2 or 3. Values above 3 not supported."]
     pub naxis: u8,
     #[doc = " @brief Image size along each axis\n\n  If naxis = 1 (1D image), size[1] and size[2] are irrelevant"]
@@ -362,7 +362,7 @@ const _: () = {
 #[derive()]
 pub struct IMAGE {
     /// local name (can be different from name in shared memory)
-    pub name: [::std::os::raw::c_char; 80usize],
+    pub name: [i8; 80usize],
     /// Image usage flag
     ///  - 1 if image is used
     ///  - 0 otherwise.

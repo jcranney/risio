@@ -285,7 +285,7 @@ pub mod byte_structs {
     }
 
     /// The ImageKeyword structure contains a name, value, count and comment,
-    /// and a c_char valued discriminant with the legal values of:
+    /// and a i8 valued discriminant with the legal values of:
     ///  - b'N', unused,
     ///  - b'L', long,
     ///  - b'D', double,
@@ -588,9 +588,9 @@ pub mod byte_structs {
     #[repr(C)]
     #[derive(Debug, Clone, PartialEq)]
     pub struct ImageMetadata {
-        pub version: [std::os::raw::c_char; 32usize],
+        pub version: [i8; 32usize],
         #[doc = " @brief Image Name"]
-        pub name: [std::os::raw::c_char; STRINGMAXLEN_IMAGE_NAME as usize],
+        pub name: [i8; STRINGMAXLEN_IMAGE_NAME as usize],
         #[doc = " @brief Number of axis\n\n @warning 1, 2 or 3. Values above 3 not supported."]
         pub naxis: u8,
         #[doc = " @brief Image size along each axis\n\n  If naxis = 1 (1D image), `size[1]` and `size[2]` are irrelevant"]
@@ -639,7 +639,7 @@ pub mod byte_structs {
         pub cb_index: u32,
         pub cb_cycle: u64,
         pub imdatamemsize: u64,
-        pub cuda_mem_handle: [std::os::raw::c_char; 64usize],
+        pub cuda_mem_handle: [i8; 64usize],
     }
 
     impl ImageMetadata {
@@ -664,7 +664,7 @@ pub mod byte_structs {
 #[derive()]
 pub struct Image<'a, T> {
     /// local name (can be different from name in shared memory)
-    pub name: [std::os::raw::c_char; STRINGMAXLEN_IMAGE_NAME as usize],
+    pub name: [i8; STRINGMAXLEN_IMAGE_NAME as usize],
     /// Image usage flag
     ///  - 1 if image is used
     ///  - 0 otherwise.

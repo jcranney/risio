@@ -98,7 +98,7 @@ use crate::{
 };
 
 pub mod prelude {
-    pub use crate::{Accessor, LocalImage, RawAccessor, ShmImage};
+    pub use crate::{Accessor, LocalImage, RawAccessor, ShmImage, RawShmImage, RawLocalImage};
 }
 
 ////////////////////////////////////////////////////////////////////////////////

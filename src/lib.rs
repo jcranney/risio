@@ -98,9 +98,14 @@ use crate::{
 };
 
 pub mod prelude {
-    pub use crate::{RawAccessor, Accessor, LocalImage, ShmImage};
+    pub use crate::{Accessor, LocalImage, RawAccessor, ShmImage};
 }
 
+////////////////////////////////////////////////////////////////////////////////
+/// The RawAccessor trait defines most of the core Shm interaction, but leaves
+/// the image data us untyped (i.e., raw). The image data can still be accessed
+/// as bytes (u8), which is intended to allow easier interfacing with higher
+/// layer wrappers like Python or Sardine.
 pub trait RawAccessor<'a, T>
 where
     T: 'a,
@@ -265,9 +270,94 @@ where
     fn dtype(&self) -> Result<DataType, Error> {
         DataType::try_from(self.metadata().datatype)
     }
-
 }
 
+pub struct RawShmImage<'a> {
+    pub _im_name: String,
+    pub _image: Image<'a, memmap2::MmapMut>,
+}
+
+impl<'a> RawAccessor<'a, memmap2::MmapMut> for RawShmImage<'a> {
+    unsafe fn image(&self) -> &Image<'a, memmap2::MmapMut> {
+        &self._image
+    }
+
+    unsafe fn image_mut(&mut self) -> &mut Image<'a, memmap2::MmapMut> {
+        &mut self._image
+    }
+}
+
+impl<'a> RawShmImage<'a> {
+    /// Open an existing shm image without knowing its datatype beforehand.
+    pub fn open(name: &str) -> Result<Self, Error> {
+        let image = unsafe { Image::open_image(name) }?;
+        Ok(Self {
+            _im_name: name.to_string(),
+            _image: image,
+        })
+    }
+
+    /// It is impossible to create a shm image without specifying a datatype
+    /// to be stored in the metadata of that image - so this method requires
+    /// a DataType to be specified. This datatype will be used to populate
+    /// said metadata, and to determine the size of memory that needs to be
+    /// allocated (based on the size of the datatype and the specified shape)
+    /// but access to the underlying data is only possible through raw bytes.
+    ///
+    /// For the "Typed" version of this function, see ShmImage::create_new.
+    pub fn create_new(name: &str, shape: &[usize], datatype: DataType) -> Result<Self, Error> {
+        let image = unsafe {
+            Image::new_shm(
+                name,
+                name,
+                shape,
+                datatype.into(),
+                10,
+                ImageType::image(),
+                0,
+            )
+        }?;
+        Ok(Self {
+            _im_name: name.to_string(),
+            _image: image,
+        })
+    }
+}
+
+pub struct RawLocalImage<'a> {
+    pub _im_name: String,
+    pub _image: Image<'a, Vec<u8>>,
+}
+
+impl<'a> RawAccessor<'a, Vec<u8>> for RawLocalImage<'a> {
+    unsafe fn image(&self) -> &Image<'a, Vec<u8>> {
+        &self._image
+    }
+
+    unsafe fn image_mut(&mut self) -> &mut Image<'a, Vec<u8>> {
+        &mut self._image
+    }
+}
+
+impl<'a> RawLocalImage<'a> {
+    /// It is impossible to create a local image without specifying a datatype
+    /// to be stored in the metadata of that image - so this method requires
+    /// a DataType to be specified. This datatype will be used to populate
+    /// said metadata, and to determine the size of memory that needs to be
+    /// allocated (based on the size of the datatype and the specified shape)
+    /// but access to the underlying data is only possible through raw bytes.
+    ///
+    /// For the "Typed" version of this function, see LocalImage::create_new.
+    pub fn create_new(name: &str, shape: &[usize], datatype: DataType) -> Result<Self, Error> {
+        let image = Image::new_local(name, shape, datatype.into(), 10, ImageType::image(), 0)?;
+        Ok(Self {
+            _im_name: name.to_string(),
+            _image: image,
+        })
+    }
+}
+
+////////////////////////////////////////////////////////////////////////////////
 /// A type that implements Accessor attempts a form of "interior mutability",
 /// where interaction with shared memory is restricted to a handful of
 /// well-considered methods. By restricting the shared-memory
@@ -288,7 +378,6 @@ where
     unsafe fn array(&'a self) -> &'a [Self::DTYPE] {
         Self::DTYPE::from_bytes(unsafe { self.image().array })
     }
-
 
     /// Modify shared memory data in-place by passing a closure that mutates
     /// the existing element, possibly using the index of that element in it's
@@ -342,14 +431,12 @@ where
     unsafe fn array_mut(&'a mut self) -> &'a mut [Self::DTYPE] {
         Self::DTYPE::from_bytes_mut(unsafe { self.image_mut().array })
     }
-
 }
 
 pub struct ShmImage<'a, T: IsioDataType> {
     pub _im_name: String,
     pub _image: Image<'a, memmap2::MmapMut>,
     _phantom_data: PhantomData<T>,
-    // _mmap: MmapMut,
 }
 
 impl<'a, T: IsioDataType> ShmImage<'a, T> {

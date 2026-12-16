@@ -260,6 +260,12 @@ where
     fn metadata(&self) -> ImageMetadata {
         unsafe { self.image().md.clone() }
     }
+
+    /// Returns the datatype specified by the metadata
+    fn dtype(&self) -> Result<DataType, Error> {
+        DataType::try_from(self.metadata().datatype)
+    }
+
 }
 
 /// A type that implements Accessor attempts a form of "interior mutability",

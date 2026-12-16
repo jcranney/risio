@@ -32,7 +32,7 @@ pub type sem_t = libc::sem_t;
 type cudaIpcMemHandle_t = [i8; 64usize];
 
 #[doc = " @brief  Keyword\n The IMAGE_KEYWORD structure includes :\n \t- name\n \t- type\n \t- value"]
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Copy, Clone)]
 pub struct IMAGE_KEYWORD {
     #[doc = "< keyword name"]
@@ -62,7 +62,7 @@ impl IMAGE_KEYWORD {
     }
 }
 
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Copy, Clone)]
 union IMAGE_KEYWORD__bindgen_ty_1 {
     numl: i64,
@@ -100,7 +100,7 @@ const _: () = {
 ///
 /// Image metadata
 ///
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Debug, Clone)]
 pub struct IMAGE_METADATA {
     pub version: [i8; 32usize],
@@ -224,7 +224,7 @@ const _: () = {
         [::std::mem::offset_of!(IMAGE_METADATA, cudaMemHandle) - 320usize];
 };
 #[doc = " @brief STREAM_PROC_TRACE holds trigger and timing info\n\n Array of STREAM_PROC_TRACE is held within streams to track history.\n This information is assembled by a process, and then written to\n all streams it writes.\n"]
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Debug, Clone)]
 pub struct STREAM_PROC_TRACE {
     triggermode: ::std::os::raw::c_int,
@@ -255,8 +255,14 @@ impl STREAM_PROC_TRACE {
             triggermode: 0, // TODO: This is not explicitly set in the C code
             procwrite_PID: 0,
             trigger_inode: 0,
-            ts_procstart: timespec{ tv_sec: 0, tv_nsec: 0},
-            ts_streamupdate: timespec{ tv_sec: 0, tv_nsec: 0},
+            ts_procstart: timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            },
+            ts_streamupdate: timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            },
             trigsemindex: -1,
             triggerstatus: 0, // TODO: This is not explicitly set in the C code,
             cnt0: 0,
@@ -286,7 +292,7 @@ const _: () = {
         [::std::mem::offset_of!(STREAM_PROC_TRACE, cnt0) - 56usize];
 };
 #[doc = " @brief CBFRAMEMD fast access circular buffer metadata"]
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Debug, Clone)]
 #[allow(clippy::upper_case_acronyms)]
 pub struct CBFRAMEMD {
@@ -306,8 +312,14 @@ impl CBFRAMEMD {
         Self {
             cnt0: 0,
             cnt1: 0,
-            atime: timespec{ tv_sec: 0, tv_nsec: 0},
-            writetime: timespec{ tv_sec: 0, tv_nsec: 0},
+            atime: timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            },
+            writetime: timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            },
         }
     }
 }
@@ -322,7 +334,7 @@ const _: () = {
     ["Offset of field: CBFRAMEMD::writetime"]
         [::std::mem::offset_of!(CBFRAMEMD, writetime) - 32usize];
 };
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Copy, Clone)]
 #[allow(clippy::upper_case_acronyms)]
 pub struct SEMFILEDATA {
@@ -357,7 +369,7 @@ const _: () = {
 ///
 /// IMPORTANT: memory allocations for dynamically allocated arrays need to be
 /// included in the memory size computation in ImageStreamIO_createIm_gpu
-#[repr(C)]
+#[repr(C, align(8))]
 #[allow(clippy::upper_case_acronyms)]
 #[derive()]
 pub struct IMAGE {
@@ -366,7 +378,7 @@ pub struct IMAGE {
     /// Image usage flag
     ///  - 1 if image is used
     ///  - 0 otherwise.
-    /// 
+    ///
     /// This flag is used when an array of IMAGE type is held in memory
     /// as a way to store multiple images.
     ///
@@ -428,7 +440,7 @@ pub struct IMAGE {
     pub CBimdata: *mut ::std::os::raw::c_void,
 }
 #[doc = " @brief data storage array\n\n The array is declared as a union, so that multiple data types can be supported \\n\n\n For 2D image with pixel indices ii (x-axis) and jj (y-axis), the pixel values are stored as array.<TYPE>[ jj * md[0].size[0] + ii ] \\n\n image md[0].size[0] is x-axis size, md[0].size[1] is y-axis size\n\n For 3D image with pixel indices ii (x-axis), jj (y-axis) and kk (z-axis), the pixel values are stored as array.<TYPE>[ kk * md[0].size[1] * md[0].size[0] + jj * md[0].size[0] + ii ] \\n\n image md[0].size[0] is x-axis size, md[0].size[1] is y-axis size, md[0].size[2] is z-axis size\n\n @note Up to this point, all members of the structure have a fixed memory offset to the start point"]
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Copy, Clone)]
 pub union IMAGE__bindgen_ty_1 {
     pub raw: *mut ::std::os::raw::c_void,

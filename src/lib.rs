@@ -69,13 +69,12 @@
 // parallel, hence why the sem_wait should be commented out. I'm not sure if the
 // github workers are single threaded or not.
 
-#[allow(
-    non_snake_case,
-    unnecessary_transmutes,
-    non_upper_case_globals,
-    non_camel_case_types
-)]
-mod bindings;
+// #[allow(
+//     non_snake_case,
+//     unnecessary_transmutes,
+//     non_upper_case_globals,
+//     non_camel_case_types
+// )]
 pub mod datatype;
 pub mod error;
 pub mod imagestreamio;
@@ -90,7 +89,7 @@ use datatype::*;
 use error::Error;
 use std::marker::PhantomData;
 
-use crate::{bindings::sem_t, imagestreamio::{
+use crate::{imagestreamio::sem_t, imagestreamio::{
     Image,
     byte_structs::{ImageMetadata, TimeSpec},
 }};

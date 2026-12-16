@@ -1,5 +1,5 @@
-use crate::bindings::*;
 use crate::error::Error;
+use crate::imagestreamio::{ZAXIS_MAPPING, ZAXIS_SPACIAL, ZAXIS_TEMPORAL, ZAXIS_UNDEF, ZAXIS_WAVELENGTH};
 use std::fmt::Debug;
 use std::ops::{Add, Mul, Sub};
 use std::ptr::{slice_from_raw_parts, slice_from_raw_parts_mut};

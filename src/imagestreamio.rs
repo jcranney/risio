@@ -1,5 +1,4 @@
 use crate::TimeSpec;
-use crate::bindings::*;
 use crate::datatype::*;
 use crate::error::Error;
 use crate::imagestreamio::byte_structs::*;
@@ -8,6 +7,25 @@ use memmap2::MmapMut;
 use std::fs::OpenOptions;
 use std::slice::from_raw_parts_mut;
 use std::{path::PathBuf, str::FromStr};
+
+pub const IMAGESTRUCT_VERSION: &[u8; 4] = b"2.00";
+pub const STRINGMAXLEN_IMAGE_NAME: u32 = 80;
+pub const CLOCK_TAI: u32 = 11;
+pub const SEMAPHORE_INITVAL: u32 = 0;
+pub const IMAGE_NB_SEMAPHORE: u32 = 10;
+pub const IMAGE_NB_PROCTRACE: u32 = 10;
+pub const ZAXIS_UNDEF: u32 = 0;
+pub const ZAXIS_SPACIAL: u32 = 65536;
+pub const ZAXIS_TEMPORAL: u32 = 131072;
+pub const ZAXIS_WAVELENGTH: u32 = 196608;
+pub const ZAXIS_MAPPING: u32 = 262144;
+
+
+#[repr(C, align(8))]
+#[derive(Debug, Copy, Clone)]
+pub struct sem_t {
+    __size: [u8; 32]
+}
 
 const fn round_up_8(x: usize) -> usize {
     (x + 7) & !7
@@ -272,7 +290,7 @@ pub mod byte_structs {
 
     use std::slice::from_raw_parts;
 
-    use crate::bindings::{self, CLOCK_TAI, SEMAPHORE_INITVAL, STRINGMAXLEN_IMAGE_NAME, sem_t};
+    use super::*;
 
     pub trait Byteable {
         fn to_bytes(self) -> Vec<u8>;
@@ -340,7 +358,7 @@ pub mod byte_structs {
     #[repr(C)]
     #[derive(Clone, Copy)]
     pub struct Sem {
-        sem: bindings::sem_t,
+        sem: sem_t,
     }
 
     impl Byteable for Sem {

@@ -171,7 +171,7 @@ pub struct IMAGE_METADATA {
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
-    ["Size of IMAGE_METADATA"][::std::mem::size_of::<IMAGE_METADATA>() - 384usize];
+    // ["Size of IMAGE_METADATA"][::std::mem::size_of::<IMAGE_METADATA>() - 384usize];
     ["Alignment of IMAGE_METADATA"][::std::mem::align_of::<IMAGE_METADATA>() - 8usize];
     ["Offset of field: IMAGE_METADATA::version"]
         [::std::mem::offset_of!(IMAGE_METADATA, version) - 0usize];

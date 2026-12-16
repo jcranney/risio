@@ -25,8 +25,8 @@ pub const ZAXIS_SPACIAL: u32 = 65536;
 pub const ZAXIS_TEMPORAL: u32 = 131072;
 pub const ZAXIS_WAVELENGTH: u32 = 196608;
 pub const ZAXIS_MAPPING: u32 = 262144;
-pub type ino_t = ::std::os::raw::c_ulong;
-pub type pid_t = ::std::os::raw::c_int;
+pub type ino_t = u64;
+pub type pid_t = i32;
 pub type timespec = libc::timespec;
 pub type sem_t = libc::sem_t;
 type cudaIpcMemHandle_t = [i8; 64usize];
@@ -227,7 +227,7 @@ const _: () = {
 #[repr(C, align(8))]
 #[derive(Debug, Clone)]
 pub struct STREAM_PROC_TRACE {
-    triggermode: ::std::os::raw::c_int,
+    triggermode: i32,
     #[doc = "< PID of process writing stream. 0 if no entry"]
     procwrite_PID: pid_t,
     #[doc = "< trigger stream inode"]
@@ -237,8 +237,8 @@ pub struct STREAM_PROC_TRACE {
     #[doc = "< timestamp write this stream"]
     ts_streamupdate: timespec,
     #[doc = "< trigger semaphore"]
-    trigsemindex: ::std::os::raw::c_int,
-    triggerstatus: ::std::os::raw::c_int,
+    trigsemindex: i32,
+    triggerstatus: i32,
     #[doc = "< trigger stream cnt0 value at trigger"]
     cnt0: u64,
 }
@@ -437,13 +437,13 @@ pub struct IMAGE {
     /// array of CB metadata
     pub CircBuff_md: *mut CBFRAMEMD,
     /// data storage for circ buffer
-    pub CBimdata: *mut ::std::os::raw::c_void,
+    pub CBimdata: *mut u8,
 }
 #[doc = " @brief data storage array\n\n The array is declared as a union, so that multiple data types can be supported \\n\n\n For 2D image with pixel indices ii (x-axis) and jj (y-axis), the pixel values are stored as array.<TYPE>[ jj * md[0].size[0] + ii ] \\n\n image md[0].size[0] is x-axis size, md[0].size[1] is y-axis size\n\n For 3D image with pixel indices ii (x-axis), jj (y-axis) and kk (z-axis), the pixel values are stored as array.<TYPE>[ kk * md[0].size[1] * md[0].size[0] + jj * md[0].size[0] + ii ] \\n\n image md[0].size[0] is x-axis size, md[0].size[1] is y-axis size, md[0].size[2] is z-axis size\n\n @note Up to this point, all members of the structure have a fixed memory offset to the start point"]
 #[repr(C, align(8))]
 #[derive(Copy, Clone)]
 pub union IMAGE__bindgen_ty_1 {
-    pub raw: *mut ::std::os::raw::c_void,
+    pub raw: *mut u8,
     pub UI8: *mut u8,
     pub SI8: *mut i8,
     pub UI16: *mut u16,

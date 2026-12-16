@@ -606,13 +606,13 @@ pub mod byte_structs {
         pub atime: TimeSpec,
         pub writetime: TimeSpec,
         #[doc = "< PID of process that created the stream (if shared = 1)"]
-        pub creator_pid: std::os::raw::c_int,
+        pub creator_pid: i32,
         #[doc = "< PID of process owning the stream (if shared = 1)"]
-        pub owner_pid: std::os::raw::c_int,
+        pub owner_pid: i32,
         #[doc = "< stream is in shared memory"]
         pub shared: u8,
         #[doc = "< inode nummber if shared memory"]
-        pub inode: std::os::raw::c_ulong,
+        pub inode: u64,
         #[doc = "< -1 if in CPU memory, >=0 if in GPU memory on `location` device"]
         pub location: i8,
         #[doc = "< 1 to log image (default); 0 : do not log: 2 : stop log (then goes back to 2)"]
@@ -699,9 +699,9 @@ pub struct Image<'a, T> {
     /// PID of process that read shared memory stream
     /// Initialized at 0. Otherwise, when process is waiting on semaphore, its PID is written in this array
     /// The array can be used to look for available semaphores
-    pub sem_read_pid: &'a mut [std::os::raw::c_int],
+    pub sem_read_pid: &'a mut [i32],
     /// PID of processes that are posting the semaphores (JC: I guess there should usually only be one?)
-    pub sem_write_pid: &'a mut [std::os::raw::c_int],
+    pub sem_write_pid: &'a mut [i32],
     /// semaphore control, written by writer to control semaphore behavior.
     /// See SEMAPHORE_CONTROL_XXX defines for details
     pub sem_ctrl: &'a mut [u32],

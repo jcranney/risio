@@ -43,8 +43,7 @@ The project follows, as close as possible, the canonical "library crate" format:
 ├── flake.lock
 ├── flake.nix  # providing a dev shell and strict build testing
 ├── src
-│   ├── bindings.rs  # rust bindings for libImageStreamIO
-│   ├── imagestreamio.rs  # (goal) safe interface for IMAGE data in SHM
+│   ├── imagestreamio.rs  # (goal: safe) interface for IMAGE data in SHM
 │   ├── lib.rs  # bringing it all together
 │   └── ...
 ├── examples
@@ -61,7 +60,7 @@ The project follows, as close as possible, the canonical "library crate" format:
 
 Perhaps the ImageStreamIO specification is already documented somewhere, but I
 can't find it. My attempt at reverse-engineering the spec from the implementation
-is here, aided by the rust bindings, generated using `bindgen`. Note that the
+is here, aided by the rust bindings (which are now purged), generated using `bindgen`. Note that the
 bindings were generated for the ImageStreamIO version 2.00 (the latest stable
 version as of July 2026).
 

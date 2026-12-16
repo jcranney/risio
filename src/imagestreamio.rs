@@ -272,7 +272,7 @@ pub mod byte_structs {
 
     use std::slice::from_raw_parts;
 
-    use crate::bindings::{CLOCK_TAI, SEMAPHORE_INITVAL, STRINGMAXLEN_IMAGE_NAME};
+    use crate::bindings::{self, CLOCK_TAI, SEMAPHORE_INITVAL, STRINGMAXLEN_IMAGE_NAME, sem_t};
 
     pub trait Byteable {
         fn to_bytes(self) -> Vec<u8>;
@@ -340,7 +340,7 @@ pub mod byte_structs {
     #[repr(C)]
     #[derive(Clone, Copy)]
     pub struct Sem {
-        sem: libc::sem_t,
+        sem: bindings::sem_t,
     }
 
     impl Byteable for Sem {
@@ -356,11 +356,11 @@ pub mod byte_structs {
     }
 
     impl Sem {
-        // Create and initialise new libc::sem_t type, wrapped in Sem type. If
+        // Create and initialise new sem_t type, wrapped in Sem type. If
         // the underlying C-call fails (which it never should), panic.
         pub fn new() -> Self {
-            let mut sem: libc::sem_t = unsafe { std::mem::zeroed() };
-            if unsafe { libc::sem_init(&mut sem, 1, SEMAPHORE_INITVAL) } < 0 {
+            let mut sem: sem_t = unsafe { std::mem::zeroed() };
+            if unsafe { libc::sem_init((&mut sem as *mut sem_t).cast(), 1, SEMAPHORE_INITVAL) } < 0 {
                 panic!("somehow unable to initialise new semaphore!");
             }
             Self { sem }
@@ -684,18 +684,18 @@ pub struct Image<'a, T> {
     // /// total size in memory if shared
     // pub mem_size: u64,
     /// pointer to semaphore for logging  (8 bytes on 64-bit system)
-    pub sem_log: &'a mut libc::sem_t,
+    pub sem_log: &'a mut sem_t,
     /// pointer to image metadata
     pub md: &'a mut ImageMetadata,
     /// pointer to data array
     pub array: &'a mut [u8],
 
     /// array of pointers to semaphores   (each 8 bytes on 64-bit system)
-    // pub semptr: &'a mut [&'a mut libc::sem_t],
+    // pub semptr: &'a mut [&'a mut sem_t],
     /// array of image Keywords
     pub kw: &'a mut [ImageKeyword],
     /// array of semfiles
-    pub sem_file: &'a mut [libc::sem_t],
+    pub sem_file: &'a mut [sem_t],
     /// PID of process that read shared memory stream
     /// Initialized at 0. Otherwise, when process is waiting on semaphore, its PID is written in this array
     /// The array can be used to look for available semaphores
@@ -777,13 +777,13 @@ impl TryFrom<MmapMut> for Image<'_, MmapMut> {
             unsafe { from_raw_parts_mut(chunk.as_mut_ptr().cast(), md_tmp.nb_kw as usize) };
 
         let (chunk, leftover) =
-            leftover.split_at_mut(round_up_8(size_of::<libc::sem_t>() * md_tmp.sem as usize));
-        let sem_file: &mut [libc::sem_t] =
+            leftover.split_at_mut(round_up_8(size_of::<sem_t>() * md_tmp.sem as usize));
+        let sem_file: &mut [sem_t] =
             unsafe { from_raw_parts_mut(chunk.as_mut_ptr().cast(), md_tmp.sem as usize) };
 
-        let (chunk, leftover) = leftover.split_at_mut(round_up_8(size_of::<libc::sem_t>()));
-        let sem_log: &mut libc::sem_t =
-            { unsafe { chunk.as_mut_ptr().cast::<libc::sem_t>().as_mut_unchecked() } };
+        let (chunk, leftover) = leftover.split_at_mut(round_up_8(size_of::<sem_t>()));
+        let sem_log: &mut sem_t =
+            { unsafe { chunk.as_mut_ptr().cast::<sem_t>().as_mut_unchecked() } };
 
         let (chunk, leftover) =
             leftover.split_at_mut(round_up_8(size_of::<i32>() * md_tmp.sem as usize));
@@ -909,13 +909,13 @@ impl TryFrom<Vec<u8>> for Image<'_, Vec<u8>> {
             unsafe { from_raw_parts_mut(chunk.as_mut_ptr().cast(), md_tmp.nb_kw as usize) };
 
         let (chunk, leftover) =
-            leftover.split_at_mut(round_up_8(size_of::<libc::sem_t>() * md_tmp.sem as usize));
-        let sem_file: &mut [libc::sem_t] =
+            leftover.split_at_mut(round_up_8(size_of::<sem_t>() * md_tmp.sem as usize));
+        let sem_file: &mut [sem_t] =
             unsafe { from_raw_parts_mut(chunk.as_mut_ptr().cast(), md_tmp.sem as usize) };
 
-        let (chunk, leftover) = leftover.split_at_mut(round_up_8(size_of::<libc::sem_t>()));
-        let sem_log: &mut libc::sem_t =
-            { unsafe { chunk.as_mut_ptr().cast::<libc::sem_t>().as_mut_unchecked() } };
+        let (chunk, leftover) = leftover.split_at_mut(round_up_8(size_of::<sem_t>()));
+        let sem_log: &mut sem_t =
+            { unsafe { chunk.as_mut_ptr().cast::<sem_t>().as_mut_unchecked() } };
 
         let (chunk, leftover) =
             leftover.split_at_mut(round_up_8(size_of::<i32>() * md_tmp.sem as usize));

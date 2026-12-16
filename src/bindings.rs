@@ -27,8 +27,21 @@ pub const ZAXIS_WAVELENGTH: u32 = 196608;
 pub const ZAXIS_MAPPING: u32 = 262144;
 pub type ino_t = u64;
 pub type pid_t = i32;
-pub type timespec = libc::timespec;
-pub type sem_t = libc::sem_t;
+
+// rolling my own timespec to be more cross-compatible. inb4 regret.
+#[repr(C, align(8))]
+#[derive(Debug, Copy, Clone)]
+pub struct timespec {
+    pub tv_sec: i64,
+    pub tv_nsec: i64,
+}
+
+#[repr(C, align(8))]
+#[derive(Debug, Copy, Clone)]
+pub struct sem_t {
+    __size: [u8; 32]
+}
+
 type cudaIpcMemHandle_t = [i8; 64usize];
 
 #[doc = " @brief  Keyword\n The IMAGE_KEYWORD structure includes :\n \t- name\n \t- type\n \t- value"]

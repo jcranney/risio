@@ -90,10 +90,10 @@ use datatype::*;
 use error::Error;
 use std::marker::PhantomData;
 
-use crate::imagestreamio::{
+use crate::{bindings::sem_t, imagestreamio::{
     Image,
     byte_structs::{ImageMetadata, TimeSpec},
-};
+}};
 
 pub mod prelude {
     pub use crate::{Accessor, ShmImage, LocalImage};
@@ -192,7 +192,7 @@ where
     /// common pattern for "single producer, multiple consumer" shared memory.
     unsafe fn sem_post_all(&mut self) {
         for sem in unsafe { self.image_mut().sem_file.iter_mut() } {
-            let result = unsafe { libc::sem_post(sem) };
+            let result = unsafe { libc::sem_post((sem as *mut sem_t).cast()) };
             if result < 0 {
                 panic!();
             }
@@ -204,7 +204,7 @@ where
     /// to establish a "sequence" of work.
     unsafe fn sem_post_one(&mut self, idx: usize) {
         let sem = unsafe { &mut self.image_mut().sem_file[idx] };
-        let result = unsafe { libc::sem_post(sem) };
+        let result = unsafe { libc::sem_post((sem as *mut sem_t).cast()) };
         if result < 0 {
             panic!();
         }
@@ -221,7 +221,7 @@ where
     /// `sem_post`s.
     unsafe fn sem_wait(&mut self, idx: usize) {
         let sem = unsafe { &mut self.image_mut().sem_file[idx] };
-        let result = unsafe { libc::sem_wait(sem) };
+        let result = unsafe { libc::sem_wait((sem as *mut sem_t).cast()) };
         if result < 0 {
             panic!();
         }
@@ -231,7 +231,7 @@ where
     unsafe fn sem_val(&mut self, idx: usize) -> i32 {
         let mut sval: i32 = 0;
         let sem = unsafe { &mut self.image_mut().sem_file[idx] };
-        let result = unsafe { libc::sem_getvalue(sem, &mut sval) };
+        let result = unsafe { libc::sem_getvalue((sem as *mut sem_t).cast(), &mut sval) };
         if result < 0 {
             panic!();
         }
@@ -246,14 +246,14 @@ where
         let sem = unsafe { &mut self.image_mut().sem_file[idx] };
         loop {
             let mut sval: i32 = 0;
-            let result = unsafe { libc::sem_getvalue(sem, &mut sval) };
+            let result = unsafe { libc::sem_getvalue((sem as *mut sem_t).cast(), &mut sval) };
             if result < 0 {
                 panic!();
             }
             if sval == 0 {
                 break;
             }
-            unsafe { libc::sem_wait(sem) };
+            unsafe { libc::sem_wait((sem as *mut sem_t).cast()) };
         }
     }
 

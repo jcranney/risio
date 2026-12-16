@@ -1,6 +1,6 @@
 use std::time::Duration;
 use rand::random;
-use risio::{Accessor, ShmImage, error::Error};
+use risio::{error::Error, prelude::*};
 
 fn main() -> Result<(), Error> {
     let mut image: ShmImage<f64> = match ShmImage::create_new("noise", &[100, 100]) {

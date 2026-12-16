@@ -1,4 +1,4 @@
-use risio::{Accessor, ShmImage, error::Error};
+use risio::{error::Error, prelude::*};
 
 fn main() -> Result<(), Error> {
     let mut image: ShmImage<u64> = ShmImage::create_new("myimname", &[10, 12])?;

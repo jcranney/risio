@@ -1,4 +1,4 @@
-use risio::{Accessor, LocalImage, ShmImage, error::Error};
+use risio::{prelude::*, error::Error};
 
 #[test]
 fn post_wait_local() -> Result<(), Error> {

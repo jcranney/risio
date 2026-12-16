@@ -1,4 +1,4 @@
-use risio::{Accessor, ShmImage, error::Error};
+use risio::{prelude::*, error::Error};
 
 fn main() -> Result<(), Error> {
     let mut image: ShmImage<f64> = match ShmImage::create_new("noise", &[100, 100]) {

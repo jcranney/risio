@@ -1,4 +1,4 @@
-use risio::{Accessor, ShmImage};
+use risio::prelude::*;
 
 #[test]
 fn main() {

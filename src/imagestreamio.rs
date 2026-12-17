@@ -20,11 +20,10 @@ pub const ZAXIS_TEMPORAL: u32 = 131072;
 pub const ZAXIS_WAVELENGTH: u32 = 196608;
 pub const ZAXIS_MAPPING: u32 = 262144;
 
-
 #[repr(C, align(8))]
 #[derive(Debug, Copy, Clone)]
 pub struct sem_t {
-    __size: [u8; 32]
+    __size: [u8; 32],
 }
 
 const fn round_up_8(x: usize) -> usize {
@@ -335,6 +334,99 @@ pub mod byte_structs {
                 comment: [0; 80usize],
             }
         }
+        pub fn new_i64(name: &str, val: i64, comment: &str) -> Self {
+            let mut name_bytes = [0u8; 16];
+            name_bytes[..name.len()].clone_from_slice(name.as_bytes());
+            let mut comment_bytes = [0u8; 80];
+            comment_bytes[..comment.len()].clone_from_slice(comment.as_bytes());
+            Self {
+                name: name_bytes,
+                keyword_type: 'L' as u8,
+                value: KeywordValue { numl: val },
+                cnt: 0,
+                comment: comment_bytes,
+            }
+        }
+        pub fn new_f64(name: &str, val: f64, comment: &str) -> Self {
+            let mut name_bytes = [0u8; 16];
+            name_bytes[..name.len()].clone_from_slice(name.as_bytes());
+            let mut comment_bytes = [0u8; 80];
+            comment_bytes[..comment.len()].clone_from_slice(comment.as_bytes());
+            Self {
+                name: name_bytes,
+                keyword_type: 'L' as u8,
+                value: KeywordValue { numf: val },
+                cnt: 0,
+                comment: comment_bytes,
+            }
+        }
+        pub fn new_str(name: &str, val: &str, comment: &str) -> Self {
+            let mut name_bytes = [0u8; 16];
+            name_bytes[..name.len()].clone_from_slice(name.as_bytes());
+            let mut comment_bytes = [0u8; 80];
+            comment_bytes[..comment.len()].clone_from_slice(comment.as_bytes());
+            let mut val_bytes = [0u8; 16];
+            val_bytes[..val.len()].clone_from_slice(val.as_bytes());
+            Self {
+                name: name_bytes,
+                keyword_type: 'L' as u8,
+                value: KeywordValue { valstr: val_bytes },
+                cnt: 0,
+                comment: comment_bytes,
+            }
+        }
+        pub fn set_name(&mut self, name: &str) {
+            let mut name_bytes = [0u8; 16];
+            name_bytes[..name.len()].clone_from_slice(name.as_bytes());
+            self.name = name_bytes;
+        }
+        pub fn set_comment(&mut self, comment: &str) {
+            let mut comment_bytes = [0u8; 80];
+            comment_bytes[..comment.len()].clone_from_slice(comment.as_bytes());
+            self.comment = comment_bytes;
+        }
+        pub fn set_i64(&mut self, val: i64) {
+            self.value.numl = val;
+        }
+        pub fn set_f64(&mut self, val: f64) {
+            self.value.numf = val;
+        }
+        pub fn set_str(&mut self, val: &str) {
+            let mut val_bytes = [0u8; 16];
+            val_bytes[..val.len()].clone_from_slice(val.as_bytes());
+            self.value.valstr = val_bytes;
+        }
+        pub fn get_name(&self) -> Result<String, Error> {
+            Ok(String::from_utf8(
+                self.name
+                    .into_iter()
+                    .take_while(|x| *x != 0)
+                    .collect::<Vec<u8>>(),
+            )?)
+        }
+        pub fn get_comment(&self) -> Result<String, Error> {
+            Ok(String::from_utf8(
+                self.comment
+                    .into_iter()
+                    .take_while(|x| *x != 0)
+                    .collect::<Vec<u8>>(),
+            )?)
+        }
+        pub fn get_i64(&self) -> i64 {
+            unsafe { self.value.numl }
+        }
+        pub fn get_f64(&mut self) -> f64 {
+            unsafe { self.value.numf }
+        }
+        pub fn get_str(&self) -> Result<String, Error> {
+            Ok(String::from_utf8(unsafe {
+                self.value
+                    .valstr
+                    .into_iter()
+                    .take_while(|x| *x != 0)
+                    .collect::<Vec<u8>>()
+            })?)
+        }
     }
 
     impl Byteable for ImageKeyword {
@@ -348,9 +440,9 @@ pub mod byte_structs {
     #[repr(C)]
     #[derive(Clone, Copy)]
     pub union KeywordValue {
-        numl: i64,
-        numf: f64,
-        valstr: [u8; 16],
+        pub numl: i64,
+        pub numf: f64,
+        pub valstr: [u8; 16],
     }
 
     /// Semaphore value, wrapper around libc semaphore, allowing reliable conversion
@@ -378,7 +470,8 @@ pub mod byte_structs {
         // the underlying C-call fails (which it never should), panic.
         pub fn new() -> Self {
             let mut sem: sem_t = unsafe { std::mem::zeroed() };
-            if unsafe { libc::sem_init((&mut sem as *mut sem_t).cast(), 1, SEMAPHORE_INITVAL) } < 0 {
+            if unsafe { libc::sem_init((&mut sem as *mut sem_t).cast(), 1, SEMAPHORE_INITVAL) } < 0
+            {
                 panic!("somehow unable to initialise new semaphore!");
             }
             Self { sem }

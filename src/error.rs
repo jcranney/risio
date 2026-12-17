@@ -1,4 +1,4 @@
-use std::convert::Infallible;
+use std::{convert::Infallible, string::FromUtf8Error};
 
 use crate::DataType;
 
@@ -26,6 +26,8 @@ pub enum Error {
     Impossible(Infallible),
     #[error("image is being written elsewhere - cannot write. image name: {0}")]
     ImageIsBeingWritten(String),
+    #[error("std::string error: {0}")]
+    StdStringError(std::string::FromUtf8Error)
 }
 
 impl From<std::io::Error> for Error {
@@ -37,5 +39,11 @@ impl From<std::io::Error> for Error {
 impl From<Infallible> for Error {
     fn from(value: Infallible) -> Self {
         Error::Impossible(value)
+    }
+}
+
+impl From<FromUtf8Error> for Error {
+    fn from(value: FromUtf8Error) -> Self {
+        Error::StdStringError(value)
     }
 }
